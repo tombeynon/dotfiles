@@ -51,7 +51,7 @@ KEYTIMEOUT=1
 
 # User configuration
 
-export PATH="./bin:./node_modules/.bin:$HOME/bin:$HOME/.rbenv/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/Library/Python/2.7/bin:$PATH"
+export PATH="./bin:./node_modules/.bin:$HOME/bin:$HOME/.rbenv/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/Library/Python/2.7/bin:$PATH"
 export TERM=screen-256color
 
 # ssh
@@ -98,8 +98,8 @@ function tn() {
 
 # NVM
 export NVM_DIR="$HOME/.nvm"
-[ -s "/usr/local/opt/nvm/nvm.sh" ] && . "/usr/local/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/usr/local/opt/nvm/etc/bash_completion" ] && . "/usr/local/opt/nvm/etc/bash_completion"  # This loads nvm bash_completion
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 export PATH="/usr/local/opt/terraform@0.11/bin:$PATH"
 
@@ -107,9 +107,17 @@ export PATH="/usr/local/opt/terraform@0.11/bin:$PATH"
 export PATH="$HOME/.fastlane/bin:$PATH"
 
 # pip3
-export PATH="/Users/tombeynon/Library/Python/3.7/bin:$PATH"
-export PATH="/Users/tombeynon/Library/Python/3.8/bin:$PATH"
+# export PATH="/Users/tombeynon/Library/Python/3.7/bin:$PATH"
+# export PATH="/Users/tombeynon/Library/Python/3.8/bin:$PATH"
+# export PATH="/Users/tombeynon/Library/Python/3.9/bin:$PATH"
 
 export GOPATH=$HOME/go
 export PATH="$PATH:${GOPATH}/bin:${GOROOT}/bin"
 
+[[ -s "/Users/tombeynon/.gvm/scripts/gvm" ]] && source "/Users/tombeynon/.gvm/scripts/gvm"
+
+# Created by `pipx` on 2023-06-16 11:21:39
+export PATH="$PATH:/Users/tombeynon/.local/bin"
+export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
+
+export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
