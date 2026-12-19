@@ -1,6 +1,7 @@
 [user]
 	name = Tom Beynon
 	email = tom@tombeynon.co.uk
+	signingKey = ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCz3dBSIzKXBAT38+BYhC1gwV6zCaT+QzVs8bn6eHHRECG3x8DOfjiWyfGAkjqc7r6frRJuS4uL2mL0RvITOfUFbqr5u6zK6SUHnY5lld0jGRUhu+JyZxK2LVmK9y76/4HBp9Z1H8ewi8Ec14Xeh5kpbUVpNETJJILoy0tBr3nEXd9Q3SyS2TtXo/ofZN6rTzjNzWYIK7v8mGH2O42YXxY12Z7OlLnKWp/D5dBXDDLFAhG9FJWpPJlUSPFmBppxhimgLv6dZpglOJ7crkZninTTBSUUqiH+87Ihh7q94JCZJcacWxs7bg+mtKpK388clvWdiNbPnl2ekAdgmI80/i05
 [push]
 	default = simple
 [mergetool]
@@ -19,3 +20,11 @@
 	smudge = git-lfs smudge -- %f
 [alias]
 	cleanup = "!git branch --merged | grep  -v '\\*\\|master\\|develop' | xargs -n 1 -r git branch -d"
+[commit]
+	gpgSign = true
+[gpg]
+	format = ssh
+[gpg "ssh"]
+  program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+[tag]
+	forceSignAnnotated = true
