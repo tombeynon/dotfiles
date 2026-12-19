@@ -1,7 +1,6 @@
 # Shell
 brew 'zsh'
 brew 'rcm'
-brew 'pure'
 brew 'zsh-autosuggestions'
 brew 'zsh-syntax-highlighting'
 brew 'fzf'

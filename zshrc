@@ -72,8 +72,22 @@ nvm() {
 }
 
 # --- Prompt ------------------------------------------------------------------
-autoload -Uz promptinit && promptinit
-prompt pure
+# λ [host] dir branch* →
+# Host only over SSH; * means uncommitted or untracked changes; arrow is red if
+# the last command failed.
+autoload -Uz vcs_info
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats ' %F{red}%b'
+zstyle ':vcs_info:git:*' actionformats ' %F{red}%b|%a'
+zstyle ':vcs_info:git*+set-message:*' hooks git-dirty
++vi-git-dirty() {
+  [[ -n $(git status --porcelain --ignore-submodules=dirty 2>/dev/null | head -1) ]] &&
+    hook_com[branch]+='*'
+}
+precmd_functions+=(vcs_info)
+setopt prompt_subst
+[[ -n $SSH_CONNECTION ]] && _prompt_host='%m ' || _prompt_host=''
+PROMPT='%F{yellow}λ ${_prompt_host}%F{green}%c${vcs_info_msg_0_} %(?.%F{yellow}.%F{red})→%f '
 
 # --- fzf ---------------------------------------------------------------------
 export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git"'
@@ -97,6 +111,8 @@ alias gl='git pull'
 alias gp='git push'
 alias gst='git status'
 alias glog='git log --oneline --decorate --graph'
+# Delete local branches already merged into the current one (keeps main/master/develop)
+alias gbda='git branch --no-color --merged | grep -vE "^([+*]|[[:space:]]*(main|master|develop)[[:space:]]*$)" | xargs -r git branch -d'
 
 # tmux
 alias ta='tmux attach -t'
@@ -111,8 +127,6 @@ tn() {
 # --- iTerm2 ------------------------------------------------------------------
 # Installed and kept up to date by iTerm2 (iTerm2 > Install Shell Integration)
 [[ -r ~/.iterm2_shell_integration.zsh ]] && source ~/.iterm2_shell_integration.zsh
-# Delete local branches already merged into the current one (keeps main/master/develop)
-alias gbda='git branch --no-color --merged | grep -vE "^([+*]|[[:space:]]*(main|master|develop)[[:space:]]*$)" | xargs -r git branch -d'
 
 # --- Local overrides (untracked: machine-specific settings, tokens, work paths)
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
