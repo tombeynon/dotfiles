@@ -1,123 +1,120 @@
-export EDITOR='nvim'
-export DEFAULT_USER='tombeynon'
+# ~/.zshrc — plugin-free, Homebrew-based
 
-source ~/.antigen/antigen.zsh
-
+# --- Homebrew ----------------------------------------------------------------
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# Load the oh-my-zsh's library.
-antigen use oh-my-zsh
-
-# Bundles from the default repo (robbyrussell's oh-my-zsh).
-antigen bundle git
-## antigen bundle brew
-# antigen bundle bundler
-# antigen bundle osx
-antigen bundle tmux
-# antigen bundle tmuxinator
-# antigen bundle terraform
-# antigen bundle command-not-found
-
-# Syntax highlighting bundle.
-antigen bundle zsh-users/zsh-syntax-highlighting
-
-# fzf
-# antigen bundle urbainvaes/fzf-marks
-
-# Load the theme.
-antigen theme norm
-
-# Tell antigen that you're done.
-antigen apply
-
-# 10ms for key sequences
+# --- Options & history -------------------------------------------------------
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks extended_history
+setopt auto_cd auto_pushd pushd_ignore_dups interactive_comments no_beep
 KEYTIMEOUT=1
+bindkey -e
+WORDCHARS=${WORDCHARS//\/}  # Ctrl-W stops at path separators
 
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
+# Up/down search history by what's already typed
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
 
-# Uncomment the following line to display red dots whilst waiting for completion.
-# COMPLETION_WAITING_DOTS="true"
+# --- Completion --------------------------------------------------------------
+fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+autoload -Uz compinit
+# Full security check at most once a day; otherwise use the cached dump
+_zcompdump_stale=(~/.zcompdump(N.mh+24))
+if (( $#_zcompdump_stale )) || [[ ! -e ~/.zcompdump ]]; then compinit; else compinit -C; fi
+unset _zcompdump_stale
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# The optional three formats: "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# HIST_STAMPS="mm/dd/yyyy"
-
-# User configuration
-
-export PATH="./bin:./node_modules/.bin:$HOME/bin:$HOME/.rbenv/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/Library/Python/2.7/bin:$PATH"
-export TERM=screen-256color
-
-# ssh
-# export SSH_KEY_PATH="~/.ssh/dsa_id"
-
-alias mux=tmuxinator
-alias vi=nvim
-alias vim=nvim
-alias git=hub
-
+# --- Environment -------------------------------------------------------------
+export EDITOR=nvim
+export VISUAL=nvim
 export DISABLE_AUTO_TITLE=true
+export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
+export GOPATH=$HOME/go
 
-export PATH="/Applications/android-sdk/tools:/Applications/android-sdk/platform-tools:$PATH"
+typeset -U path
+path=(
+  ./bin
+  ./node_modules/.bin
+  $HOME/bin
+  $HOME/.local/bin
+  $HOMEBREW_PREFIX/opt/libpq/bin
+  $path
+  $GOPATH/bin
+)
 
-envfile="$HOME/.zshrc-osx.sh"
-if [ -r $envfile ]; then
-    . $envfile
+# --- Runtimes ----------------------------------------------------------------
+# Ruby
+eval "$(rbenv init - zsh)"
+
+# Go
+[[ -s ~/.gvm/scripts/gvm ]] && source ~/.gvm/scripts/gvm
+
+# Node: nvm is slow to load, so put the default version on PATH now and only
+# load nvm itself the first time it's called.
+export NVM_DIR="$HOME/.nvm"
+if [[ -r $NVM_DIR/alias/default ]]; then
+  _nvm_default_bin=($NVM_DIR/versions/node/v$(<$NVM_DIR/alias/default)*/bin(Nn[-1]))
+  (( $#_nvm_default_bin )) && path=($_nvm_default_bin $path)
+  unset _nvm_default_bin
 fi
-
-eval "$(rbenv init -)"
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-export FZF_DEFAULT_COMMAND='ag --hidden --ignore .git --depth=10 -f -g ""'
-export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-
-# CTRL-D - cd into the selected directory
-export FZF_ALT_C_COMMAND="command find -L . \( -path '*/\.*' -o -fstype 'dev' -o -fstype 'proc' \) -prune -o -type d -maxdepth 5 -print 2> /dev/null | sed 1d | cut -b3-"
-bindkey '^G' fzf-cd-widget
-
-source ~/.iterm2_shell_integration.zsh
-
-function tn() {
-  if [ -z "$1" ]; then;
-    session_name=$(basename `pwd`)
-  else
-    session_name=$1
-  fi
-  tmux new-session -s $session_name -n 'main'
+nvm() {
+  unfunction nvm
+  source "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+  source "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+  nvm "$@"
 }
 
+# --- Prompt ------------------------------------------------------------------
+autoload -Uz promptinit && promptinit
+prompt pure
 
-# added by travis gem
-# [ -f ~/.travis/travis.sh ] && source ~/.travis/travis.sh
+# --- fzf ---------------------------------------------------------------------
+export FZF_DEFAULT_COMMAND='rg --files --hidden --glob "!.git"'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+source <(fzf --zsh)
+bindkey '^G' fzf-cd-widget
 
-# NVM
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# --- Aliases & functions -----------------------------------------------------
+alias vi=nvim
+alias vim=nvim
 
-export PATH="/usr/local/opt/terraform@0.11/bin:$PATH"
+# git
+alias g=git
+alias ga='git add'
+alias gc='git commit -v'
+alias gco='git checkout'
+alias gcb='git checkout -b'
+alias gd='git diff'
+alias gl='git pull'
+alias gp='git push'
+alias gst='git status'
+alias glog='git log --oneline --decorate --graph'
 
-# Fastlane
-export PATH="$HOME/.fastlane/bin:$PATH"
+# tmux
+alias ta='tmux attach -t'
+alias tl='tmux list-sessions'
+alias tks='tmux kill-session -t'
 
-# pip3
-# export PATH="/Users/tombeynon/Library/Python/3.7/bin:$PATH"
-# export PATH="/Users/tombeynon/Library/Python/3.8/bin:$PATH"
-# export PATH="/Users/tombeynon/Library/Python/3.9/bin:$PATH"
+# New tmux session named after the argument, or the current directory
+tn() {
+  tmux new-session -s "${1:-${PWD:t}}" -n main
+}
 
-export GOPATH=$HOME/go
-export PATH="$PATH:${GOPATH}/bin:${GOROOT}/bin"
+# --- iTerm2 ------------------------------------------------------------------
+# Installed and kept up to date by iTerm2 (iTerm2 > Install Shell Integration)
+[[ -r ~/.iterm2_shell_integration.zsh ]] && source ~/.iterm2_shell_integration.zsh
 
-[[ -s "/Users/tombeynon/.gvm/scripts/gvm" ]] && source "/Users/tombeynon/.gvm/scripts/gvm"
+# --- Local overrides (untracked: machine-specific settings, tokens, work paths)
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
 
-# Created by `pipx` on 2023-06-16 11:21:39
-export PATH="$PATH:/Users/tombeynon/.local/bin"
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
-
-export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
+# --- Plugins (syntax highlighting must be last) ------------------------------
+source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
