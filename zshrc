@@ -111,6 +111,8 @@ tn() {
 # --- iTerm2 ------------------------------------------------------------------
 # Installed and kept up to date by iTerm2 (iTerm2 > Install Shell Integration)
 [[ -r ~/.iterm2_shell_integration.zsh ]] && source ~/.iterm2_shell_integration.zsh
+# Delete local branches already merged into the current one (keeps main/master/develop)
+alias gbda='git branch --no-color --merged | grep -vE "^([+*]|[[:space:]]*(main|master|develop)[[:space:]]*$)" | xargs -r git branch -d'
 
 # --- Local overrides (untracked: machine-specific settings, tokens, work paths)
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
