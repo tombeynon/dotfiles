@@ -5,7 +5,6 @@ brew 'the_silver_searcher'
 brew 'tmux'
 brew 'reattach-to-user-namespace'
 brew 'ssh-copy-id'
-brew 'hub'
 
 tap 'neovim/neovim'
 brew 'python3'
