@@ -9,6 +9,8 @@
 	autoSetupRemote = true
 [fetch]
 	prune = true
+[pull]
+	rebase = true
 [diff]
 	algorithm = histogram
 [rerere]
