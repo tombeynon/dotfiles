@@ -29,6 +29,12 @@ if (( $#_zcompdump_stale )) || [[ ! -e ~/.zcompdump ]]; then compinit; else comp
 unset _zcompdump_stale
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
+# Colours for macOS ls (CLICOLOR/LSCOLORS) and the matching set for completion
+# menus (LS_COLORS). Same as oh-my-zsh: bold cyan directories, purple symlinks,
+# red executables.
+export CLICOLOR=1
+export LSCOLORS='Gxfxcxdxbxegedabagacad'
+export LS_COLORS='di=1;36:ln=35:so=32:pi=33:ex=31:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 # --- Environment -------------------------------------------------------------
@@ -99,6 +105,7 @@ bindkey '^G' fzf-cd-widget
 # --- Aliases & functions -----------------------------------------------------
 alias vi=nvim
 alias vim=nvim
+alias grep='grep --color=auto'
 
 # git
 alias g=git
