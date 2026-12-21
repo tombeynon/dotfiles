@@ -1,2 +1,3 @@
-SYMLINK_DIRS="antigen"
 UNDOTTED="Brewfile"
+EXCLUDES="README.md"
+TAGS="osx"

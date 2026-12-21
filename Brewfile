@@ -1,16 +1,37 @@
+# Shell
 brew 'zsh'
-brew 'rbenv'
-brew 'ctags'
-brew 'the_silver_searcher'
-brew 'tmux'
-brew 'reattach-to-user-namespace'
-brew 'ssh-copy-id'
-brew 'hub'
+brew 'rcm'
+brew 'zsh-autosuggestions'
+brew 'zsh-syntax-highlighting'
+brew 'fzf'
+brew 'ripgrep'
+brew 'fd'
+brew 'jq'
+brew 'tree'
+brew 'wget'
 
-tap 'neovim/neovim'
-brew 'python3'
+# Git
+brew 'gh'
+brew 'git-lfs'
+
+# Editor & terminal
 brew 'neovim'
+brew 'tree-sitter-cli'
+brew 'tmux'
 
-brew 'node'
-brew 'mysql'
+# Languages & runtimes
+brew 'rbenv'
+brew 'ruby-build'
 brew 'nvm'
+brew 'python'
+brew 'pipx'
+
+# Databases
+brew 'mysql'
+brew 'libpq'
+
+# Apps & fonts. Already installed by hand on this Mac, so commented out to
+# avoid clashes; uncomment on a fresh machine.
+# cask 'iterm2'
+# cask '1password'
+# cask 'font-sauce-code-pro-nerd-font'
